@@ -2,6 +2,64 @@
 
 A Django-based task management system that intelligently scores and prioritizes tasks based on multiple factors including urgency, importance, effort, and dependencies.
 
+Here is a **clean, professional short note** you can submit along with your task:
+
+---
+
+
+
+
+
+I have completed the backend (Django) and frontend (HTML/CSS/JS) components as required. The solution focuses on clean code structure, clear separation of concerns, and a well-documented scoring algorithm that prioritizes tasks based on **urgency, importance, effort, and dependencies**.
+
+### ✔️ **What’s Included**
+
+* Django backend with two APIs:
+
+  * **POST** `/api/tasks/analyze/` – scores and sorts tasks
+  * **GET** `/api/tasks/suggest/` – returns top 3 recommended tasks with explanations
+* A modular **scoring algorithm** with support for multiple strategies:
+
+  * Smart Balance
+  * Deadline Driven
+  * Fastest Wins
+  * High Impact
+* Frontend UI for:
+
+  * Adding tasks
+  * Bulk JSON input
+  * Viewing sorted results with color-coded priority
+  * Selecting strategy
+* Input validation, circular dependency detection, and edge-case handling
+* Minimum 3 unit tests for scoring behavior
+* Clean folder structure following the suggested layout
+* README with:
+
+  * Setup instructions
+  * Algorithm explanation
+  * Design decisions and time breakdown
+  * Future improvements
+
+### 🧠 **Focus Areas**
+
+* Built the scoring logic first to ensure correctness
+* Prioritized readability, modular structure, and maintainability
+* Clearly documented assumptions and design decisions
+* Added extra validation to handle missing/invalid fields gracefully
+
+### 🚀 **Next Steps / Improvements**
+
+Given more time, I would add:
+
+* Dependency graph visualization
+* More extensive unit testing (performance, edge cases)
+* Eisenhower Matrix view for better UX
+* Configurable weighting UI on frontend
+
+
+
+
+
 ## Setup Instructions
 
 1. **Install dependencies**:
