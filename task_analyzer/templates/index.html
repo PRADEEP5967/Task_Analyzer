@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task Analyzer</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="icon" href="data:,">
+    <!-- Add Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="main-header">
+            <div class="header-content">
+                <h1 class="main-title">Smart Task Analyzer</h1>
+                <p class="subtitle">Intelligently prioritize your tasks based on urgency, importance, effort, and dependencies.</p>
+            </div>
+        </header>
+        
+        <div id="error-message" class="error hidden" role="alert"></div>
+        <div id="success-message" class="success hidden" role="alert"></div>
+        <div id="loading-message" class="loading hidden" role="status">
+            <div class="spinner-container">
+                <div class="spinner"></div>
+            </div>
+            <div class="loading-text">
+                <p class="loading-title">Analyzing your tasks...</p>
+                <p class="loading-subtitle">This may take a few moments</p>
+            </div>
+        </div>
+        
+        <section class="input-section">
+            <div class="section-header">
+                <h2>Add Tasks</h2>
+                <p class="section-description">Enter your tasks with all required details to get intelligent prioritization</p>
+            </div>
+            
+            <form id="task-form" novalidate class="task-form">
+                <div id="task-list">
+                    <div class="task-form-group">
+                        <div class="task-header">
+                            <h3>Task 1</h3>
+                            <button type="button" class="remove-task-btn" onclick="removeTask(this)" aria-label="Remove Task 1">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                                    <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="title-0">Title <span class="required">*</span></label>
+                                <input type="text" id="title-0" name="title" required aria-describedby="title-error-0" value="Complete project proposal" placeholder="Enter task title">
+                                <div id="title-error-0" class="field-error hidden"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="due_date-0">Due Date <span class="required">*</span></label>
+                                <input type="date" id="due_date-0" name="due_date" required aria-describedby="due_date-error-0" value="2025-12-01">
+                                <div id="due_date-error-0" class="field-error hidden"></div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="estimated_hours-0">Estimated Hours <span class="required">*</span></label>
+                                <input type="number" id="estimated_hours-0" name="estimated_hours" min="1" required aria-describedby="hours-error-0" value="4" placeholder="Hours">
+                                <div id="hours-error-0" class="field-error hidden"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="importance-0">Importance (1-10) <span class="required">*</span></label>
+                                <input type="number" id="importance-0" name="importance" min="1" max="10" required aria-describedby="importance-error-0" value="8" placeholder="1-10">
+                                <div id="importance-error-0" class="field-error hidden"></div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="dependencies-0">Dependencies</label>
+                                <input type="text" id="dependencies-0" name="dependencies" placeholder="e.g., 1, 2" aria-describedby="dependencies-error-0">
+                                <div id="dependencies-error-0" class="field-error hidden"></div>
+                                <small class="help-text">Enter comma-separated task numbers</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" id="add-task-btn" class="btn btn-secondary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                        </svg>
+                        Add Another Task
+                    </button>
+                </div>
+            </form>
+            
+            <div class="bulk-input-section">
+                <div class="section-header">
+                    <h3>Bulk Input (JSON)</h3>
+                    <p class="section-description">Paste a JSON array of tasks to quickly add multiple tasks</p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bulk-json">Paste JSON array of tasks:</label>
+                    <textarea id="bulk-json" rows="6" placeholder='[{"title": "Complete project proposal", "due_date": "2025-12-01", "estimated_hours": 4, "importance": 8, "dependencies": []}, {"title": "Review design documents", "due_date": "2025-11-30", "estimated_hours": 2, "importance": 6, "dependencies": [1]}]'></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" id="load-bulk-btn" class="btn btn-secondary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                        </svg>
+                        Load Tasks from JSON
+                    </button>
+                </div>
+            </div>
+            
+            <div class="sorting-strategy">
+                <div class="section-header">
+                    <h3>Sorting Strategy</h3>
+                    <p class="section-description">Choose how you want your tasks to be prioritized</p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="strategy">Choose strategy:</label>
+                    <select id="strategy" name="strategy" class="strategy-select">
+                        <option value="smart">Smart Balance (Default)</option>
+                        <option value="fastest">Fastest Wins</option>
+                        <option value="high-impact">High Impact</option>
+                        <option value="deadline">Deadline Driven</option>
+                    </select>
+                </div>
+                
+                <div class="strategy-info">
+                    <div class="strategy-cards">
+                        <div class="strategy-card" data-strategy="smart">
+                            <h4>Smart Balance</h4>
+                            <p>Balanced algorithm considering all factors</p>
+                        </div>
+                        <div class="strategy-card" data-strategy="fastest">
+                            <h4>Fastest Wins</h4>
+                            <p>Prioritize low-effort tasks</p>
+                        </div>
+                        <div class="strategy-card" data-strategy="high-impact">
+                            <h4>High Impact</h4>
+                            <p>Prioritize importance over everything</p>
+                        </div>
+                        <div class="strategy-card" data-strategy="deadline">
+                            <h4>Deadline Driven</h4>
+                            <p>Prioritize based on due date</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button type="button" id="analyze-btn" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                        <path d="M6.5 2.5a.5.5 0 0 1 1 0V6h3.5a.5.5 0 0 1 0 1H7v3.5a.5.5 0 0 1-1 0V7H2.5a.5.5 0 0 1 0-1H6V2.5z"/>
+                    </svg>
+                    Analyze Tasks
+                </button>
+                <button type="button" id="suggest-btn" class="btn btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                        <path d="M7.068 4.068a.5.5 0 0 0-.708 0L3.5 6.932a.5.5 0 0 0 0 .708l2.864 2.864a.5.5 0 0 0 .708 0l2.864-2.864a.5.5 0 0 0 0-.708L7.068 4.068zm.621 2.829 1.5 1.5a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 0-.708l1.5-1.5a.5.5 0 0 1 .708 0z"/>
+                    </svg>
+                    Get Top Suggestions
+                </button>
+                <a href="/api-docs/" class="btn btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                    </svg>
+                    API Documentation
+                </a>
+            </div>
+        </section>
+        
+        <section id="results-container" class="results-section hidden">
+            <div class="section-header">
+                <h2>Results</h2>
+                <p class="section-description">Your prioritized tasks based on the selected strategy</p>
+            </div>
+            <div id="results"></div>
+        </section>
+    </div>
+    
+    <script src="{% static 'js/script.js' %}"></script>
+    <script>
+        // Add bulk JSON loading functionality
+        document.getElementById('load-bulk-btn').addEventListener('click', function() {
+            const bulkJson = document.getElementById('bulk-json').value;
+            if (!bulkJson.trim()) {
+                alert('Please enter JSON data');
+                return;
+            }
+            
+            try {
+                const tasks = JSON.parse(bulkJson);
+                if (!Array.isArray(tasks)) {
+                    alert('JSON must be an array of tasks');
+                    return;
+                }
+                
+                // Clear existing tasks
+                const taskList = document.getElementById('task-list');
+                taskList.innerHTML = '';
+                
+                // Add tasks from JSON
+                tasks.forEach((task, index) => {
+                    const taskDiv = document.createElement('div');
+                    taskDiv.className = 'task-form-group';
+                    taskDiv.innerHTML = `
+                        <div class="task-header">
+                            <h3>Task ${index + 1}</h3>
+                            <button type="button" class="remove-task-btn" onclick="removeTask(this)" aria-label="Remove Task ${index + 1}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                                    <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="title-${index}">Title <span class="required">*</span></label>
+                                <input type="text" id="title-${index}" name="title" value="${task.title || ''}" required aria-describedby="title-error-${index}" placeholder="Enter task title">
+                                <div id="title-error-${index}" class="field-error hidden"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="due_date-${index}">Due Date <span class="required">*</span></label>
+                                <input type="date" id="due_date-${index}" name="due_date" value="${task.due_date || ''}" required aria-describedby="due_date-error-${index}">
+                                <div id="due_date-error-${index}" class="field-error hidden"></div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="estimated_hours-${index}">Estimated Hours <span class="required">*</span></label>
+                                <input type="number" id="estimated_hours-${index}" name="estimated_hours" min="1" value="${task.estimated_hours || ''}" required aria-describedby="hours-error-${index}" placeholder="Hours">
+                                <div id="hours-error-${index}" class="field-error hidden"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="importance-${index}">Importance (1-10) <span class="required">*</span></label>
+                                <input type="number" id="importance-${index}" name="importance" min="1" max="10" value="${task.importance || ''}" required aria-describedby="importance-error-${index}" placeholder="1-10">
+                                <div id="importance-error-${index}" class="field-error hidden"></div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="dependencies-${index}">Dependencies</label>
+                                <input type="text" id="dependencies-${index}" name="dependencies" value="${(task.dependencies || []).join(', ')}" placeholder="e.g., 1, 2" aria-describedby="dependencies-error-${index}">
+                                <div id="dependencies-error-${index}" class="field-error hidden"></div>
+                                <small class="help-text">Enter comma-separated task numbers</small>
+                            </div>
+                        </div>
+                    `;
+                    taskList.appendChild(taskDiv);
+                });
+                
+                alert(`Loaded ${tasks.length} tasks from JSON`);
+            } catch (e) {
+                alert('Invalid JSON: ' + e.message);
+            }
+        });
+        
+        // Function to add a new task form
+        function addNewTask() {
+            const taskList = document.getElementById('task-list');
+            const taskCount = taskList.children.length;
+            
+            const taskDiv = document.createElement('div');
+            taskDiv.className = 'task-form-group';
+            taskDiv.innerHTML = `
+                <div class="task-header">
+                    <h3>Task ${taskCount + 1}</h3>
+                    <button type="button" class="remove-task-btn" onclick="removeTask(this)" aria-label="Remove Task ${taskCount + 1}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                            <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="title-${taskCount}">Title <span class="required">*</span></label>
+                        <input type="text" id="title-${taskCount}" name="title" required aria-describedby="title-error-${taskCount}" placeholder="Enter task title">
+                        <div id="title-error-${taskCount}" class="field-error hidden"></div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="due_date-${taskCount}">Due Date <span class="required">*</span></label>
+                        <input type="date" id="due_date-${taskCount}" name="due_date" required aria-describedby="due_date-error-${taskCount}">
+                        <div id="due_date-error-${taskCount}" class="field-error hidden"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="estimated_hours-${taskCount}">Estimated Hours <span class="required">*</span></label>
+                        <input type="number" id="estimated_hours-${taskCount}" name="estimated_hours" min="1" required aria-describedby="hours-error-${taskCount}" placeholder="Hours">
+                        <div id="hours-error-${taskCount}" class="field-error hidden"></div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="importance-${taskCount}">Importance (1-10) <span class="required">*</span></label>
+                        <input type="number" id="importance-${taskCount}" name="importance" min="1" max="10" required aria-describedby="importance-error-${taskCount}" placeholder="1-10">
+                        <div id="importance-error-${taskCount}" class="field-error hidden"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="dependencies-${taskCount}">Dependencies</label>
+                        <input type="text" id="dependencies-${taskCount}" name="dependencies" placeholder="e.g., 1, 2" aria-describedby="dependencies-error-${taskCount}">
+                        <div id="dependencies-error-${taskCount}" class="field-error hidden"></div>
+                        <small class="help-text">Enter comma-separated task numbers</small>
+                    </div>
+                </div>
+            `;
+            taskList.appendChild(taskDiv);
+        }
+        
+        // Function to remove a task form
+        function removeTask(button) {
+            const taskGroup = button.closest('.task-form-group');
+            const taskGroups = document.querySelectorAll('.task-form-group');
+            
+            // Don't remove the last task form, just clear it instead
+            if (taskGroups.length <= 1) {
+                // Clear all input fields in the task form
+                const inputs = taskGroup.querySelectorAll('input');
+                inputs.forEach(input => {
+                    if (input.type === 'text' || input.type === 'date' || input.type === 'number') {
+                        input.value = '';
+                    }
+                });
+                
+                // Clear error messages
+                const errorDivs = taskGroup.querySelectorAll('.field-error');
+                errorDivs.forEach(div => {
+                    div.textContent = '';
+                    div.classList.add('hidden');
+                });
+                
+                return;
+            }
+            
+            // Remove the task group if there are multiple tasks
+            taskGroup.remove();
+            
+            // Update task numbers
+            const remainingTaskGroups = document.querySelectorAll('.task-form-group');
+            remainingTaskGroups.forEach((group, index) => {
+                const heading = group.querySelector('h3');
+                heading.textContent = `Task ${index + 1}`;
+                
+                // Update input IDs and labels
+                const inputs = group.querySelectorAll('input');
+                inputs.forEach(input => {
+                    const name = input.name;
+                    const oldId = input.id;
+                    input.id = `${name}-${index}`;
+                    
+                    // Update aria-describedby
+                    const errorDiv = group.querySelector(`#${oldId.replace(name, name + '-error')}`);
+                    if (errorDiv) {
+                        errorDiv.id = `${name}-error-${index}`;
+                        input.setAttribute('aria-describedby', `${name}-error-${index}`);
+                    }
+                });
+                
+                // Update remove button aria-label
+                const removeButton = group.querySelector('.remove-task-btn');
+                if (removeButton) {
+                    removeButton.setAttribute('aria-label', `Remove Task ${index + 1}`);
+                }
+            });
+        }
+        
+        // Strategy card selection
+        document.querySelectorAll('.strategy-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const strategy = this.getAttribute('data-strategy');
+                document.getElementById('strategy').value = strategy;
+                
+                // Update active card
+                document.querySelectorAll('.strategy-card').forEach(c => {
+                    c.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+        
+        // Update strategy card when select changes
+        document.getElementById('strategy').addEventListener('change', function() {
+            const strategy = this.value;
+            document.querySelectorAll('.strategy-card').forEach(card => {
+                card.classList.remove('active');
+                if (card.getAttribute('data-strategy') === strategy) {
+                    card.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
